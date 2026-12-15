@@ -29,7 +29,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-const NAME="Vagana Vashini",MSG="I love you "+NAME,SAYNAME="Vagana Vaashinee";
+const NAME="Vagana Vashini",MSG="I love you "+NAME,SAYNAME="Vahana Vashni";
 const LOVE_NOTE="In every language, in every sound, my heart says only one thing: you. I love you, always.";
 const L=[["நான் உன்னை காதலிக்கிறேன்","ta-IN","Tamil"],["मुझे तुमसे प्यार है","hi-IN","Hindi"],["నేను నిన్ను ప్రేమిస్తున్నాను","te-IN","Telugu"],["ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","ml-IN","Malayalam"],["ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","kn-IN","Kannada"],["আমি তোমাকে ভালোবাসি","bn-IN","Bengali"],["माझं तुझ्यावर प्रेम आहे","mr-IN","Marathi"],["હું તને પ્રેમ કરું છું","gu-IN","Gujarati"],["مجھے تم سے محبت ہے","ur-PK","Urdu"],["I love you","en-US","English"],["Je t’aime","fr-FR","French"],["Te quiero","es-ES","Spanish"],["Ti amo","it-IT","Italian"],["Ich liebe dich","de-DE","German"],["Eu te amo","pt-BR","Portuguese"],["愛してる","ja-JP","Japanese"],["사랑해","ko-KR","Korean"],["我爱你","zh-CN","Chinese"],["أحبك","ar-SA","Arabic"],["Я тебя люблю","ru-RU","Russian"],["Seni seviyorum","tr-TR","Turkish"],["Σ’ αγαπώ","el-GR","Greek"],["Ik hou van jou","nl-NL","Dutch"],["ฉันรักเธอ","th-TH","Thai"],["Aku cinta kamu","id-ID","Indonesian"],["Jag älskar dig","sv-SE","Swedish"],["Kocham cię","pl-PL","Polish"]];
 
@@ -117,7 +117,7 @@ function say(i){const [t,l,n]=L[i];toast(t,n);if(!('speechSynthesis' in window))
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;if(v)u.voice=v;u.rate=.85;u.pitch=isM?1:.7;speechSynthesis.speak(u)}
 
 // ---------- name spawn ----------
-let nameTex,names=[],bursts=[];function sayMsg(){if(!('speechSynthesis' in window))return;const v=pick('en-in');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('I love you, '+SAYNAME);u.lang=v?v.lang:'en-US';if(v)u.voice=v;u.rate=.85;u.pitch=isM?1:.7;speechSynthesis.speak(u)}
+let nameTex,names=[],bursts=[];function sayMsg(){if(!('speechSynthesis' in window))return;const t=pick('ta-in'),v=t||pick('en-in');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t?'ஐ லவ் யூ, வஹனா வஷ்னி':'I love you, '+SAYNAME);u.lang=v?v.lang:'en-US';if(v)u.voice=v;u.rate=.85;u.pitch=isM?1:.7;speechSynthesis.speak(u)}
 function buildName(){const c=document.createElement('canvas');c.width=1600;c.height=256;const x=c.getContext('2d');x.font='115px "Great Vibes",cursive';x.textAlign='center';x.textBaseline='middle';
  const g=x.createLinearGradient(0,60,0,200);g.addColorStop(0,'#fff3c4');g.addColorStop(1,'#e8a93a');x.shadowColor='#ffb347';x.shadowBlur=28;x.fillStyle=g;x.fillText(MSG,800,128);x.fillText(MSG,800,128);return new THREE.CanvasTexture(c)}
 document.fonts.load('130px "Great Vibes"').then(()=>nameTex=buildName()).catch(()=>{});
