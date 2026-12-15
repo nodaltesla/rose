@@ -29,7 +29,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-const NAME="Vagana Vashini";
+const NAME="Vagana Vashini",MSG="I love you "+NAME,SAYNAME="Vagana Vaashinee";
 const LOVE_NOTE="In every language, in every sound, my heart says only one thing: you. I love you, always.";
 const L=[["நான் உன்னை காதலிக்கிறேன்","ta-IN","Tamil"],["मुझे तुमसे प्यार है","hi-IN","Hindi"],["నేను నిన్ను ప్రేమిస్తున్నాను","te-IN","Telugu"],["ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","ml-IN","Malayalam"],["ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","kn-IN","Kannada"],["আমি তোমাকে ভালোবাসি","bn-IN","Bengali"],["माझं तुझ्यावर प्रेम आहे","mr-IN","Marathi"],["હું તને પ્રેમ કરું છું","gu-IN","Gujarati"],["مجھے تم سے محبت ہے","ur-PK","Urdu"],["I love you","en-US","English"],["Je t’aime","fr-FR","French"],["Te quiero","es-ES","Spanish"],["Ti amo","it-IT","Italian"],["Ich liebe dich","de-DE","German"],["Eu te amo","pt-BR","Portuguese"],["愛してる","ja-JP","Japanese"],["사랑해","ko-KR","Korean"],["我爱你","zh-CN","Chinese"],["أحبك","ar-SA","Arabic"],["Я тебя люблю","ru-RU","Russian"],["Seni seviyorum","tr-TR","Turkish"],["Σ’ αγαπώ","el-GR","Greek"],["Ik hou van jou","nl-NL","Dutch"],["ฉันรักเธอ","th-TH","Thai"],["Aku cinta kamu","id-ID","Indonesian"],["Jag älskar dig","sv-SE","Swedish"],["Kocham cię","pl-PL","Polish"]];
 
@@ -109,18 +109,20 @@ scene.add(new THREE.Points(pgm,new THREE.PointsMaterial({map:new THREE.CanvasTex
 const cap=document.getElementById('cap');let V=[],ct;
 function toast(a,b){cap.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;cap.appendChild(s)}cap.style.opacity=1;clearTimeout(ct);ct=setTimeout(()=>cap.style.opacity=0,2600)}
 if('speechSynthesis' in window){const lv=()=>V=speechSynthesis.getVoices();lv();speechSynthesis.onvoiceschanged=lv}
+let isM=false;const MALE=/\b(?:male|ravi|rishi|hemant|prabhat|valluvar|david|mark|george|daniel|guy|james|alex|thomas|ryan|oliver|henrik|stefan|jorge|diego|pablo|luca|yuri|ichiro|kangkang|yunyang|injoon|naayf|hamed|filip|cem|nikos|maarten|fred|aaron|arthur|gordon)\b/i;
+function pick(k){const ex=V.filter(v=>v.lang.replace('_','-').toLowerCase()===k),px=V.filter(v=>v.lang.toLowerCase().startsWith(k.slice(0,2))),m=v=>MALE.test(v.name)&&!/female/i.test(v.name),v=ex.find(m)||px.find(m);isM=!!v;return v||ex[0]||px[0]}
 function say(i){const [t,l,n]=L[i];toast(t,n);if(!('speechSynthesis' in window))return;
- const k=l.toLowerCase(),v=V.find(v=>v.lang.replace('_','-').toLowerCase()===k)||V.find(v=>v.lang.toLowerCase().startsWith(k.slice(0,2)));
+ const k=l.toLowerCase(),v=pick(k);
  if(!v&&V.length){toast(t,n+' · no voice for this language on this device');return}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u)}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;if(v)u.voice=v;u.rate=.85;u.pitch=isM?1:.7;speechSynthesis.speak(u)}
 
 // ---------- name spawn ----------
-let nameTex,names=[],bursts=[];
-function buildName(){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.font='130px "Great Vibes",cursive';x.textAlign='center';x.textBaseline='middle';
- const g=x.createLinearGradient(0,60,0,200);g.addColorStop(0,'#fff3c4');g.addColorStop(1,'#e8a93a');x.shadowColor='#ffb347';x.shadowBlur=28;x.fillStyle=g;x.fillText(NAME,512,128);x.fillText(NAME,512,128);return new THREE.CanvasTexture(c)}
+let nameTex,names=[],bursts=[];function sayMsg(){if(!('speechSynthesis' in window))return;const v=pick('en-in');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('I love you, '+SAYNAME);u.lang=v?v.lang:'en-US';if(v)u.voice=v;u.rate=.85;u.pitch=isM?1:.7;speechSynthesis.speak(u)}
+function buildName(){const c=document.createElement('canvas');c.width=1600;c.height=256;const x=c.getContext('2d');x.font='115px "Great Vibes",cursive';x.textAlign='center';x.textBaseline='middle';
+ const g=x.createLinearGradient(0,60,0,200);g.addColorStop(0,'#fff3c4');g.addColorStop(1,'#e8a93a');x.shadowColor='#ffb347';x.shadowBlur=28;x.fillStyle=g;x.fillText(MSG,800,128);x.fillText(MSG,800,128);return new THREE.CanvasTexture(c)}
 document.fonts.load('130px "Great Vibes"').then(()=>nameTex=buildName()).catch(()=>{});
 const gt=glow('rgba(255,225,140,1)','rgba(255,225,140,0)');
-function spawn(r){const d=cam.position.distanceTo(controls.target),p=r.origin.clone().addScaledVector(r.direction,d);if(!nameTex)nameTex=buildName();
+function spawn(r){sayMsg();const d=cam.position.distanceTo(controls.target),p=r.origin.clone().addScaledVector(r.direction,d);if(!nameTex)nameTex=buildName();
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:nameTex,transparent:true,depthTest:false,depthWrite:false,opacity:0}));s.position.copy(p);s.renderOrder=10;scene.add(s);names.push({s,p,d,t:0});
  const n=30,bp=new Float32Array(n*3),v=[],rt=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
  for(let i=0;i<n;i++){bp.set(p.toArray(),i*3);const a=Math.random()*6.28,k=d*(.05+Math.random()*.14);v.push(rt.clone().multiplyScalar(Math.cos(a)*k).addScaledVector(up,Math.sin(a)*k))}
@@ -153,7 +155,7 @@ const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.1);T.value+=dt;
  const a=pgm.attributes.position.array;for(let i=0;i<NP;i++){a[i*3+1]-=dt*pv[i*2];a[i*3]+=Math.sin(T.value*.8+pv[i*2+1])*dt*.4;if(a[i*3+1]<-9)a[i*3+1]=13}pgm.attributes.position.needsUpdate=true;
  names=names.filter(o=>{o.t+=dt;const k=o.t/4;if(k>1){scene.remove(o.s);o.s.material.dispose();return false}
-  const e=1-Math.pow(1-Math.min(1,k*3),3),w=o.d*.5*(.7+.3*e);o.s.scale.set(w,w/4,1);o.s.position.y=o.p.y+o.d*.08*k;o.s.material.opacity=Math.min(1,k*8)*(1-Math.max(0,(k-.65)/.35));return true});
+  const e=1-Math.pow(1-Math.min(1,k*3),3),w=o.d*Math.min(.75,.74*cam.aspect)*(.7+.3*e);o.s.scale.set(w,w/6.25,1);o.s.position.y=o.p.y+o.d*.08*k;o.s.material.opacity=Math.min(1,k*8)*(1-Math.max(0,(k-.65)/.35));return true});
  bursts=bursts.filter(o=>{o.t+=dt;if(o.t>1.6){scene.remove(o.pt);o.pt.geometry.dispose();return false}
   const b=o.pt.geometry.attributes.position.array;o.v.forEach((v,i)=>{b[i*3]+=v.x*dt;b[i*3+1]+=v.y*dt;b[i*3+2]+=v.z*dt});o.pt.geometry.attributes.position.needsUpdate=true;o.pt.material.opacity=1-o.t/1.6;return true});
  controls.update();renderer.render(scene,cam)})();
